@@ -22,19 +22,25 @@ A learning repository of **SystemVerilog** projects and experiments for the **Si
 
 ## Build & Flash
 
-Navigate to the target project directory and run the toolchain pipeline.
+Navigate to the target project directory and run the pipeline below.
 
-**Single-file projects (`01`–`04`):**
+### 1. Synthesis (`yosys`)
 
+For single-file projects (`01`–`04`):
 ```bash
-yosys -p "read_verilog -sv top.sv; synth_gowin -top top -json top.json" && \
+yosys -p "read_verilog -sv top.sv; synth_gowin -top top -json top.json"
+```
+
+For multi-file project (`05_catch_the_comet_game`):
+```bash
+yosys -p "read_verilog -sv btn_debounce.sv pwm_driver.sv top.sv; synth_gowin -top top -json top.json"
+```
+
+### 2. Place, Route & Flash
+
+Same for all projects:
+```bash
 nextpnr-himbaechel --json top.json --write pnr.json --device GW1NR-LV9QN88PC6/I5 --vopt family=GW1N-9C --vopt cst=pins.cst && \
 gowin_pack -d GW1N-9C -o pack.fs pnr.json && \
 openFPGALoader -b tangnano9k pack.fs
-
-**Single-file projects (`05`):**
-```bash
-yosys -p "read_verilog -sv btn_debounce.sv pwm_driver.sv top.sv; synth_gowin -top top -json top.json" && \
-nextpnr-himbaechel --json top.json --write pnr.json --device GW1NR-LV9QN88PC6/I5 --vopt family=GW1N-9C --vopt cst=pins.cst && \
-gowin_pack -d GW1N-9C -o pack.fs pnr.json && \
-openFPGALoader -b tangnano9k pack.fs
+```
